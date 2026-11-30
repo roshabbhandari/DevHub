@@ -1,78 +1,89 @@
 # DevHub AdSense Readiness Report
 
-This report describes the current repository implementation only. Google makes the final AdSense decision independently; this project does not claim approval or guaranteed ad serving.
+**This is a repository/code audit, not an AdSense approval.** Google makes the final site and account decision independently. No code change can guarantee approval.
 
-## Current status
+## Rejection diagnosis
 
-| Area | Repository status | Remaining action |
+**Exact rejection reason: UNKNOWN.** The project owner supplied Google's general “Your AdSense account wasn't approved” help article, not the specific status shown in the AdSense Sites page or the rejection email. That article lists several different causes; it does not establish which one applies to DevHub.
+
+The owner must check the exact AdSense Sites status and the rejection email. A duplicate-account or age-eligibility issue is account-level and cannot be repaired by changing website code.
+
+## Repository findings
+
+| Area | Status | Evidence / remaining action |
 | --- | --- | --- |
-| Developer utilities | IMPLEMENTED | Owner should manually review the live user experience on desktop and mobile. |
-| Original tool guidance | IMPLEMENTED | Each of the 17 tool pages now includes an overview, steps, example, and limitations note. |
-| Essential information pages | IMPLEMENTED | Owner must confirm all policy wording matches the real deployment and legal requirements. |
-| AdSense verification | CODE ADDED | Verify the live page source on the deployed domain. |
-| AdSense loader | CODE ADDED | Ads will not appear until the publisher account and site are eligible and ad serving is configured. |
-| Funding Choices | SCRIPT ADDED | Configure and publish the appropriate messages in AdSense Privacy & messaging. |
-| ads.txt | FILE ADDED | Confirm the live root URL serves the expected line and that the publisher ID belongs to the account owner. |
-| Search/canonical metadata | IMPLEMENTED | Canonical URLs currently target the Vercel domain documented in the repository. Update if the production domain changes. |
-| Sitemap and robots.txt | IMPLEMENTED | Submit the live sitemap in Search Console and verify crawl access. |
-| Automated CI | PASSING | Latest checked CI run passed lint, typecheck, unit tests, build, and Playwright end-to-end tests. |
-| Production deployment | NOT VERIFIED | Deploy the latest main branch to Vercel and test the live site. |
-| AdSense site approval | NOT VERIFIED | Add the production domain to the eligible account and wait for Google's site review. |
-| Manual ad placement | OPTIONAL OWNER SETUP | Set a real VITE_ADSENSE_HEADER_SLOT if using the dashboard's manual AdSlot component. |
-| Auto ads | ACCOUNT ACTION REQUIRED | Enable Auto ads in the AdSense account after the site is approved. |
-| Consent configuration | ACCOUNT ACTION REQUIRED | Publish the appropriate CMP/privacy messages for the website's audience and applicable regions. |
-| Contact details | OWNER INPUT | Set VITE_SUPPORT_EMAIL to a monitored address, or retain the clearly disclosed public GitHub issue-tracker contact. |
-| Accessibility audit | NOT RUN | Generate Lighthouse/axe results on the deployed site. |
+| Developer utilities | IMPLEMENTED | The repository lists 17 browser-based tools across six categories. Review the live experience manually. |
+| Tool-specific guidance | IMPLEMENTED | Each tool has an overview, instructions, example, and limitations note in `src/components/ToolGuide.tsx`. |
+| Essential information pages | IMPLEMENTED | About, Contact, Privacy, Terms, Disclaimer, and Cookies & Advertising pages are linked in the footer. Owner must confirm accuracy and supply a monitored email if desired. |
+| AdSense verification | CODE PRESENT | Verification meta tag and loader are in `index.html`. Confirm publisher ownership and the live page source. |
+| AdSense script behavior | VERIFIED IN SOURCE | The AdSense and Funding Choices scripts in `index.html` load on page visits even when no manual ad slot is configured. The manual `AdSlot` component is separately gated by a real client ID and slot ID. |
+| ads.txt | FILE PRESENT | `public/ads.txt` contains a publisher line. Confirm it matches the eligible adult account holder's publisher ID and is reachable at the production root. |
+| Consent configuration | ACCOUNT ACTION REQUIRED | A Funding Choices script is present, but the script alone does not publish a consent message. Configure and publish the applicable message in AdSense Privacy & messaging. |
+| Search metadata | IMPLEMENTED | Runtime route metadata exists. The Vercel origin is currently hardcoded as the canonical origin unless updated in configuration. |
+| Sitemap and robots.txt | IMPLEMENTED | Public files exist and list public tools/information pages. Verify the live files and domain before review. |
+| Vercel deep links | HARDENED IN THIS CHANGE | A root `vercel.json` SPA rewrite is added so browser routes are served through `index.html`. Confirm after deployment. |
+| Automated CI | CONFIGURED | `.github/workflows/ci.yml` defines lint, typecheck, unit tests, build, and Playwright checks. Verify the current branch's actual Actions run before release. |
+| Vercel deployment | STATUS CHECK PRESENT | The latest main commit had a successful Vercel status check. This audit did not independently verify live page content, direct tool-route responses, or root crawler files. |
+| Accessibility audit | NOT VERIFIED | Run Lighthouse and axe on the deployed site and record actual results. |
+| AdSense site approval | NOT VERIFIED | Check the AdSense Sites page; only Google can mark the site Ready. |
 
-## Content and navigation
+## Content and navigation review
 
-DevHub includes 17 browser-based developer utilities across six categories. Every tool page includes an original usage guide, practical example, and limitations note. The homepage explains the site's scope and how data is handled. About, Contact, Privacy, Terms, Disclaimer, and Cookies & Advertising pages are routed and linked in the footer.
+DevHub includes 17 browser-based utilities across six categories. Each tool page displays a specific guide with an overview, usage steps, an example, and a note about limitations. The homepage explains the scope of the workspace, browser-side processing, and local preferences. Public information pages are linked in the footer.
 
-The homepage no longer contains a fabricated user greeting, static date, or non-functional Pro upsell. Navigation links point to real pages. Favorites, history, and settings are browser-local utility pages and are marked noindex.
+The private favorites, history, and settings pages are marked noindex. Public tool pages should be reachable without account registration. The application uses client-side routing; the Vercel rewrite is required for direct visits and refreshes on nested paths.
+
+These are repository observations. They do not prove that Google has crawled or accepted the live content.
 
 ## Privacy and processing
 
-The application stores theme preference, favorite tool IDs, and recent tool IDs in browser localStorage. Ordinary format, conversion, hashing, and reference-tool inputs are processed by client-side application code and are not sent to a DevHub application API. The Web Playground and Markdown preview render in sandboxed iframes.
+The application stores theme preference, favorite tool IDs, and recent tool IDs in browser localStorage. Ordinary formatting, conversion, hashing, and reference-tool inputs are processed by client-side code and are not submitted to a DevHub application API. The Web Playground and Markdown preview use sandboxed iframes.
 
-The hosting provider receives normal web requests and may maintain server logs. Google AdSense and Funding Choices scripts are included and may process data under Google's terms and privacy documentation. Third-party services have separate data practices. The owner must check that the published privacy notice accurately reflects the live configuration and must not assume that adding a CMP script by itself satisfies every legal consent requirement.
+The AdSense and Funding Choices scripts are present in the document head and load on page visits, independently of whether a manual ad slot is configured. Therefore, the site makes third-party requests to Google. Google's own terms and privacy documentation govern the data it processes. The hosting provider also receives ordinary web requests and may maintain operational logs. The public Privacy and Cookies pages must match the live account, consent, regional, and advertising configuration.
 
-## Advertising implementation
+## Publisher/account checks — owner required
 
-- The AdSense publisher verification meta tag is present in index.html.
-- The official AdSense loader is present in index.html and is marked so the React component can detect the existing script.
-- public/ads.txt contains the authorized-seller line supplied for this publisher ID.
-- The reusable AdSlot component renders the dashboard's manual ad unit only when a publisher client ID and real ad slot ID are configured.
-- If using Auto ads, enable Auto ads from the eligible AdSense account after Google's site review. The manual slot ID can remain empty if no manual placements are used.
-- A script, meta tag, or ads.txt file does not establish that Google has approved the site or that ads are being served.
-- The site must not encourage clicks or manipulate impressions.
+- Google requires the AdSense account holder to be at least 18. If the site owner is under 18, a parent or legal guardian must apply using their own Google Account; Google pays the adult account holder if approved.
+- Confirm that the publisher ID in `index.html`, `public/ads.txt`, and any manual ad configuration belongs to that eligible adult account holder.
+- Do not create another AdSense account to work around a duplicate-account restriction.
+- The exact account rejection reason must be read in AdSense or from Google's email.
+- A site code update cannot resolve account identity, age, duplicate-account, payment-profile, or account-termination issues.
 
-## Automated verification
+## Deployment checklist
 
-The latest successful GitHub Actions run for the main branch passed:
+1. Confirm the actual AdSense account holder is eligible and that the publisher ID belongs to that adult account.
+2. Deploy the intended branch to the final HTTPS domain.
+3. Set `VITE_SITE_URL` to the canonical production origin and rebuild.
+4. Verify the production homepage and several direct tool routes, including refresh behavior.
+5. Verify `/ads.txt`, `/robots.txt`, and `/sitemap.xml` at the exact production origin.
+6. Verify the publisher verification meta tag in the live HTML source.
+7. Confirm Google advertising crawlers are not blocked by robots rules or hosting access controls.
+8. Configure and publish the appropriate consent messages in AdSense Privacy & messaging.
+9. Confirm the Privacy and Cookies pages accurately describe the live scripts and consent setup.
+10. Run Lighthouse and axe; inspect real mobile and desktop behavior.
+11. Read the actual rejection status, fix that specific issue, and request review only after the live site is complete.
 
-- npm run lint
-- npm run typecheck
-- npm run test
-- npm run build
-- npm run test:e2e
+## Verification commands
 
-The CI workflow is at .github/workflows/ci.yml. It also tests that the generated production output includes the AdSense crawler files, canonical metadata, guide pages, and sandboxed Markdown preview.
+Run these from the repository root before deployment:
 
-## Remaining launch checklist
+```bash
+npm ci
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+npm run preview
+npm run test:e2e
+```
 
-1. Confirm the publisher ID belongs to the eligible adult account holder managing the AdSense account.
-2. Deploy the latest main branch to the final HTTPS domain on Vercel.
-3. In the Vercel project, set VITE_ADSENSE_CLIENT_ID, the real VITE_ADSENSE_HEADER_SLOT if using manual ads, VITE_SITE_URL, and a monitored VITE_SUPPORT_EMAIL; rebuild after changing variables.
-4. Verify the live /ads.txt, /robots.txt, /sitemap.xml, and the AdSense verification meta tag.
-5. Add the exact production domain in AdSense and complete Google's site review.
-6. Configure and publish applicable privacy/consent messages in AdSense Privacy & messaging.
-7. After Google marks the site Ready, enable Auto ads or use valid manual ad-unit IDs.
-8. Run a Lighthouse/axe accessibility check and review the deployed pages manually.
+The current source includes a CI workflow for the same core checks. Report a check as passed only when its workflow run completed successfully for the release commit.
 
 ## Official references
 
 - [AdSense eligibility requirements](https://support.google.com/adsense/answer/9724)
+- [Your AdSense account wasn't approved](https://support.google.com/adsense/answer/81904)
 - [Pages ready for AdSense](https://support.google.com/adsense/answer/7299563)
+- [What to do when your site is not ready to show ads](https://support.google.com/adsense/answer/12176698)
 - [AdSense program policies](https://support.google.com/adsense/answer/48182)
 - [Connecting a site to AdSense](https://support.google.com/adsense/answer/7584263)
-- [Common approval issues](https://support.google.com/adsense/answer/81904)
