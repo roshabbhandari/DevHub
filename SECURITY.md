@@ -1,16 +1,22 @@
 # Security notes
 
-## Current guarantees
+## Current implementation
 
-- No credentials, secrets, or user content are sent to a DevHub server.
+- DevHub does not send ordinary tool inputs to a DevHub application API. Browser extensions, hosting infrastructure, and third-party scripts have separate data practices.
 - Hashing and UUID generation use the browser Web Crypto API.
 - The web playground uses an iframe with `sandbox="allow-scripts"` and does not grant same-origin or form permissions.
+- The Markdown preview is also rendered in a sandboxed iframe.
 - The app does not execute shell commands or arbitrary code on an application server.
-- Sensitive values should not be placed in browser local storage; the app only persists favorites, recent tool IDs, and theme preference.
-- The live playground is isolated with a sandboxed iframe and does not grant same-origin access.
-- CSV, YAML, timestamp, and color processing happens locally without network requests.
-- AdSense is opt-in configuration: its script is not loaded until a real client ID and slot are present.
-- AdSense configuration values are public identifiers, not secrets; never place private credentials in `VITE_*` variables.
+- Sensitive values should not be placed in browser local storage; the app persists only theme preference, favorite tool IDs, and recent tool IDs.
+- CSV, YAML, timestamp, and color utility processing happens in browser code and does not call a DevHub application API.
+- The Google AdSense and Funding Choices scripts are included in `index.html` and are requested when a visitor loads the site, even when no manual ad slot is configured. The dashboard's manual `AdSlot` component renders an ad unit only when both a publisher client ID and a real slot ID are configured. Script presence does not mean the site is approved or that ads are being served.
+- Publisher IDs and `VITE_*` values are public client-side configuration, not secrets. Never place passwords, private API keys, or other credentials in `VITE_*` variables.
+
+## Third-party requests and privacy
+
+Because the AdSense and Funding Choices scripts are loaded from Google domains, a visitor's browser makes requests to Google when loading DevHub. Google processes those requests under its own terms and privacy documentation; cookies, similar identifiers, and advertising behavior depend on Google's configuration, consent choices, region, and browser settings. The site's Privacy and Cookies pages must be kept consistent with the live account configuration.
+
+The hosting provider also receives ordinary web requests and may retain operational logs. Do not describe DevHub as a site that makes no third-party requests or collects no information.
 
 ## Before adding network features
 
@@ -20,4 +26,4 @@ Any account system must use a maintained password hashing library, secure HTTP-o
 
 ## Static deployment
 
-The production build is a client-side application. Configure the hosting provider's “fallback to `index.html`” behavior for `/tools/*`, `/category/*`, `/favorites`, `/history`, and `/settings`; otherwise direct refreshes will return a host-level 404 before the app can render its own route state.
+The production build is a client-side Vite application. The Vercel configuration must rewrite browser routes to `/index.html` while allowing actual static files to be served. Netlify and other static hosts need their own SPA fallback configuration; `public/_redirects` provides the Netlify-style fallback.

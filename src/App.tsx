@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import './App.css'
 import { categories, tools } from './config/tools'
+import { siteOrigin } from './config/site'
 import { navigate, parseRoute, type AppRoute } from './lib/router'
 import { useStored } from './lib/storage'
 import type { Tool } from './types/tools'
 import { ToolView } from './components/ToolView'
 import { AdSlot } from './components/AdSlot'
 import { InfoPage } from './components/InfoPage'
-
-const siteOrigin = 'https://dev-hub-nu-nine.vercel.app'
 
 const recentKey = 'devhub-recent'
 const favoriteKey = 'devhub-favorites'
@@ -160,8 +159,7 @@ function Dashboard({ tools: visibleTools, recent, favorites, onOpen, onFavorite,
 
       {pageMode === 'dashboard' && (
         <section className="metrics">
-          <Metric icon="⌘" label="Available tools" value={`${tools.length}`} helper="across six categories" />
-          <Metric icon="★" label="Favorites" value={`${favorites.length}`} helper="saved in this browser" />
+          <Metric icon="⌘" label="Available tools" value={`${tools.length}`} helper="practical utilities" />
           <Metric icon="◷" label="Recently used" value={`${recent.length}`} helper="your recent tools" />
           <Metric icon="◈" label="Processing" value="Browser" helper="no DevHub account required" />
         </section>
