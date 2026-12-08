@@ -39,6 +39,7 @@ For the dashboard's manual ad unit, configure these Vercel project environment v
 
 ```env
 VITE_ADSENSE_CLIENT_ID=ca-pub-1030876896435364
+VITE_ADSENSE_ENABLED=false
 VITE_ADSENSE_HEADER_SLOT=YOUR_REAL_AD_UNIT_SLOT_ID
 VITE_SITE_URL=https://dev-hub-nu-nine.vercel.app
 VITE_SUPPORT_EMAIL=YOUR_MONITORED_SUPPORT_EMAIL
@@ -100,7 +101,9 @@ Connect the repository to Vercel and set the following project environment varia
 
 - `VITE_SITE_URL`: the canonical HTTPS origin, without a trailing slash
 - `VITE_SUPPORT_EMAIL`: an email address that the owner actually monitors (optional; the public GitHub issue tracker remains available)
-- `VITE_ADSENSE_CLIENT_ID` and `VITE_ADSENSE_HEADER_SLOT`: only the eligible adult account's real public publisher/ad-unit identifiers, when using a manual placement
+- `VITE_ADSENSE_CLIENT_ID`: only the eligible adult account's real public publisher identifier
+- `VITE_ADSENSE_ENABLED`: keep `false` until AdSense shows the site as Ready; set `true` only when a manual placement is approved and configured
+- `VITE_ADSENSE_HEADER_SLOT`: the eligible adult account's real ad-unit slot identifier; leave empty when manual ads are not used
 
 After deployment, verify these URLs directly:
 
