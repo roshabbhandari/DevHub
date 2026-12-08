@@ -45,7 +45,7 @@ function ContactContent() {
   return <>
     <InfoSections sections={[
       ['Project issue tracker', 'Use the public GitHub issue tracker to report a reproducible bug or suggest an improvement. Describe the page, browser, expected result, actual result, and steps to reproduce. Remove secrets and personal information from examples.'],
-      ['Email support', supportEmail ? `For support by email, contact ${supportEmail}.` : 'A monitored email address has not been configured for this deployment. Use the public GitHub issue tracker instead.'],
+      ['Email support', supportEmail ? `For support by email, contact ${supportEmail}.` : 'The public GitHub issue tracker is the current support channel for this deployment. A support email will only be listed here after the project owner configures an address they actively monitor.'],
       ['Response expectations', 'DevHub is an independent project. A report is not a guarantee of a response time, fix, or feature release.'],
     ]} />
     <a className="info-link" href={issueUrl} target="_blank" rel="noopener noreferrer">Open DevHub on GitHub</a>
