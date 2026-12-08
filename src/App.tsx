@@ -155,8 +155,6 @@ function Dashboard({ tools: visibleTools, recent, favorites, onOpen, onFavorite,
         </section>
       )}
 
-      {pageMode === 'dashboard' && <AdSlot slot={import.meta.env.VITE_ADSENSE_HEADER_SLOT as string | undefined} />}
-
       {pageMode === 'dashboard' && (
         <section className="metrics">
           <Metric icon="⌘" label="Available tools" value={`${tools.length}`} helper="practical utilities" />
@@ -194,7 +192,12 @@ function Dashboard({ tools: visibleTools, recent, favorites, onOpen, onFavorite,
               </div>
             </>
           )}
-          {pageMode === 'dashboard' && <HomeContent />}
+          {pageMode === 'dashboard' && (
+            <>
+              <HomeContent />
+              <AdSlot slot={import.meta.env.VITE_ADSENSE_HEADER_SLOT as string | undefined} label="Advertisement" />
+            </>
+          )}
         </>
       )}
     </div>
@@ -213,6 +216,9 @@ function HomeContent() {
       <section><h3>Is my input uploaded?</h3><p>DevHub's ordinary transformations run in browser code. The app does not submit those inputs to a DevHub backend. Third-party browser scripts, advertising technologies, and external resources have separate data practices.</p></section>
       <section><h3>Do I need an account?</h3><p>No DevHub account is required. Theme, favorites, and recent tool IDs are stored locally in this browser. Clearing site data removes those preferences.</p></section>
       <section><h3>Can I use the output in production?</h3><p>Use the output as a starting point and verify it in the target language, framework, database, or deployment environment. Formatting and conversion tools do not replace testing or security review.</p></section>
+      <section><h3>How should I check a result?</h3><p>Compare the output with the source, try a normal example and an edge case, and confirm the format expected by the destination system. Keep an untouched copy of important input before making changes.</p></section>
+      <section><h3>What does local processing mean?</h3><p>For the standard formatting, conversion, hashing, and reference tools, DevHub runs the operation in the visitor's browser instead of sending the input to a DevHub application API. Google advertising scripts and the hosting provider have separate data practices.</p></section>
+      <section><h3>What should I avoid entering?</h3><p>Do not paste passwords, private keys, access tokens, personal records, or confidential project data into a public browser tool. Use sample values when learning or troubleshooting.</p></section>
     </div>
   </section>
 }
