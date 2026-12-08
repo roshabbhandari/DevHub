@@ -9,7 +9,7 @@
 - The app does not execute shell commands or arbitrary code on an application server.
 - Sensitive values should not be placed in browser local storage; the app persists only theme preference, favorite tool IDs, and recent tool IDs.
 - CSV, YAML, timestamp, and color utility processing happens in browser code and does not call a DevHub application API.
-- The Google AdSense and Funding Choices scripts are included in `index.html` and are requested when a visitor loads the site, even when no manual ad slot is configured. The dashboard's manual `AdSlot` component renders an ad unit only when both a publisher client ID and a real slot ID are configured. Script presence does not mean the site is approved or that ads are being served.
+- The Google AdSense and Funding Choices scripts are included in `index.html` and are requested when a visitor loads the site, even when no manual ad slot is configured. The dashboard's manual `AdSlot` component stays hidden unless `VITE_ADSENSE_ENABLED=true`, a publisher client ID, and a real slot ID are configured. Keep this flag disabled until AdSense marks the site Ready. Script presence does not mean the site is approved or that ads are being served.
 - Publisher IDs and `VITE_*` values are public client-side configuration, not secrets. Never place passwords, private API keys, or other credentials in `VITE_*` variables.
 
 ## Third-party requests and privacy
