@@ -16,7 +16,7 @@ The owner must check the exact AdSense Sites status and the rejection email. A d
 | Tool-specific guidance | IMPLEMENTED | Each tool has an overview, instructions, example, and limitations note in `src/components/ToolGuide.tsx`. |
 | Essential information pages | IMPLEMENTED | About, Contact, Privacy, Terms, Disclaimer, and Cookies & Advertising pages are linked in the footer. Owner must confirm accuracy and supply a monitored email if desired. |
 | AdSense verification | CODE PRESENT | Verification meta tag and loader are in `index.html`. Confirm publisher ownership and the live page source. |
-| AdSense script behavior | VERIFIED IN SOURCE | The AdSense and Funding Choices scripts in `index.html` load on page visits even when no manual ad slot is configured. The manual `AdSlot` component is separately gated by a real client ID and slot ID. |
+| AdSense script behavior | VERIFIED IN SOURCE | The AdSense and Funding Choices scripts in `index.html` load on page visits. Manual ad placements are opt-in, visibly labelled, separated from the tool grid, and remain hidden unless `VITE_ADSENSE_ENABLED=true` plus valid publisher and slot IDs are configured. |
 | ads.txt | FILE PRESENT | `public/ads.txt` contains a publisher line. Confirm it matches the eligible adult account holder's publisher ID and is reachable at the production root. |
 | Consent configuration | ACCOUNT ACTION REQUIRED | A Funding Choices script is present, but the script alone does not publish a consent message. Configure and publish the applicable message in AdSense Privacy & messaging. |
 | Search metadata | IMPLEMENTED | Runtime route metadata exists. The Vercel origin is currently hardcoded as the canonical origin unless updated in configuration. |
